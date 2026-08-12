@@ -362,6 +362,19 @@ auto Modbus::writeRequest(uint8_t deviceAddress, Message& request)
     co_return true;
 }
 
+// An exception response echoes the request function code with the MSB set and
+// has a fixed size: addr(1), errorFunctionCode(1), exceptionCode(1), crc(2)
+static constexpr uint8_t exceptionFunctionCodeMask = 0x80;
+static constexpr size_t exceptionResponseLen = 5;
+
+static auto isExceptionResponse(const Message& response, size_t receivedLen,
+                                uint8_t expectedFunctionCode) -> bool
+{
+    return receivedLen >= exceptionResponseLen &&
+           response.functionCode ==
+               (expectedFunctionCode | exceptionFunctionCodeMask);
+}
+
 auto Modbus::readResponse(uint8_t deviceAddress, Message& response,
                           uint8_t expectedResponseCode)
     -> sdbusplus::async::task<bool>
@@ -392,22 +405,36 @@ auto Modbus::readResponse(uint8_t deviceAddress, Message& response,
 
         expectedLen -= ret;
 
+        // An exception response is shorter than the expected response, so
+        // stop reading once a complete one has arrived. Trim the message to
+        // the exception frame and let response.decode() validate the CRC and
+        // throw the corresponding ModbusException.
+        size_t receivedLen = response.len - expectedLen;
+        if (isExceptionResponse(response, receivedLen, expectedResponseCode))
+        {
+            if (receivedLen > exceptionResponseLen)
+            {
+                error(
+                    "Ignoring {NUM} trailing bytes after exception response for device {DEVICE_ADDRESS}",
+                    "NUM", receivedLen - exceptionResponseLen, "DEVICE_ADDRESS",
+                    lg2::hex, deviceAddress);
+            }
+
+            error(
+                "Received exception response {CODE} for device {DEVICE_ADDRESS}",
+                "CODE", lg2::hex, response.raw[2], "DEVICE_ADDRESS", lg2::hex,
+                deviceAddress);
+
+            response.len = exceptionResponseLen;
+            break;
+        }
+
         if (expectedLen > 0)
         {
             debug(
                 "Read response for device {DEVICE_ADDRESS} with {EXPECTED} bytes remaining",
                 "DEVICE_ADDRESS", lg2::hex, deviceAddress, "EXPECTED",
                 expectedLen);
-        }
-        if (ret >= 2 && response.functionCode != expectedResponseCode)
-        {
-            // Update the length of the expected response to received error
-            // message size
-            response.len = ret;
-            error("Received error response {CODE} for device {DEVICE_ADDRESS}",
-                  "CODE", response.raw[1], "DEVICE_ADDRESS", lg2::hex,
-                  deviceAddress);
-            co_return false;
         }
     } while (expectedLen > 0);
 
