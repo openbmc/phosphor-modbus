@@ -33,6 +33,18 @@ constexpr uint16_t testIllegalDataAddressRegister = 0x0108;
 constexpr uint16_t testFlakyReadHoldingRegisterOffset = 0x0106;
 constexpr uint16_t testFlakyReadHoldingRegisterCount = 0x1;
 
+// Exception Response Testing Constants
+// Exception response sent in two segments: the header, then the CRC.
+constexpr uint16_t testSegmentedExceptionRegister = 0x0109;
+// Exception response followed by trailing garbage bytes.
+constexpr uint16_t testTrailingBytesExceptionRegister = 0x010A;
+// Exception response with a corrupted CRC.
+constexpr uint16_t testBadCRCExceptionRegister = 0x010B;
+// Exception response missing its CRC.
+constexpr uint16_t testTruncatedExceptionRegister = 0x010C;
+// Exception response for a different function code than was requested.
+constexpr uint16_t testMismatchedExceptionRegister = 0x010D;
+
 // Write Multiple Registers Testing Constants
 constexpr uint16_t testSuccessWriteMultipleRegistersOffset = 0x0500;
 constexpr uint16_t testSuccessWriteMultipleRegistersCount = 0x2;
@@ -242,6 +254,14 @@ class ServerTester
     auto buildErrorResponse(MessageIntf& request, MessageIntf& response,
                             phosphor::modbus::rtu::ModbusExceptionCode code)
         -> void;
+
+    /** @brief Answer with an exception response that is unusual on the wire
+     *  (segmented, trailing bytes, bad CRC, truncated or mismatched).
+     *  @return Whether registerOffset is one of the exception test registers.
+     */
+    auto processExceptionVariant(MessageIntf& request, uint16_t registerOffset,
+                                 MessageIntf& response,
+                                 bool& segmentedResponse) -> bool;
 
     auto processSuccessfulRead(MessageIntf& request, uint16_t registerOffset,
                                uint16_t registerCount, MessageIntf& response,

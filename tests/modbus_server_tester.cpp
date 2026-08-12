@@ -191,6 +191,43 @@ void ServerTester::buildErrorResponse(MessageIntf& request,
     response.appendCRC();
 }
 
+bool ServerTester::processExceptionVariant(
+    MessageIntf& request, uint16_t registerOffset, MessageIntf& response,
+    bool& segmentedResponse)
+{
+    constexpr auto code = RTUIntf::ModbusExceptionCode::slaveDeviceBusy;
+
+    switch (registerOffset)
+    {
+        case testSegmentedExceptionRegister:
+            // Sent as addr, func, code and then the CRC.
+            buildErrorResponse(request, response, code);
+            segmentedResponse = true;
+            return true;
+        case testTrailingBytesExceptionRegister:
+            buildErrorResponse(request, response, code);
+            response << uint8_t(0xde) << uint8_t(0xad);
+            return true;
+        case testBadCRCExceptionRegister:
+            buildErrorResponse(request, response, code);
+            response.raw[response.len - 1] ^= 0xff;
+            return true;
+        case testTruncatedExceptionRegister:
+            response << request.raw[0]
+                     << (uint8_t)readHoldingRegistersErrorFunctionCode
+                     << uint8_t(code);
+            return true;
+        case testMismatchedExceptionRegister:
+            response << request.raw[0]
+                     << (uint8_t)writeSingleRegisterErrorFunctionCode
+                     << uint8_t(code);
+            response.appendCRC();
+            return true;
+        default:
+            return false;
+    }
+}
+
 void ServerTester::processReadHoldingRegisters(
     MessageIntf& request, size_t requestSize, MessageIntf& response,
     bool& segmentedResponse)
@@ -211,6 +248,12 @@ void ServerTester::processReadHoldingRegisters(
     uint16_t registerCount = request.raw[4] << 8 | request.raw[5];
 
     readCountByOffset[registerOffset]++;
+
+    if (processExceptionVariant(request, registerOffset, response,
+                                segmentedResponse))
+    {
+        return;
+    }
 
     if (registerOffset == testFailureReadHoldingRegister)
     {
