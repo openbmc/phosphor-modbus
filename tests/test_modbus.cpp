@@ -3,6 +3,7 @@
 #include "test_base.hpp"
 
 #include <array>
+#include <chrono>
 
 #include <gtest/gtest.h>
 
@@ -17,12 +18,52 @@ class ModbusTest : public BaseTest
     static constexpr auto clientPathPrefix = "/tmp/ttyV0";
     static constexpr auto serverPathPrefix = "/tmp/ttyV1";
     static constexpr auto serviceName = "xyz.openbmc_project.TestModbus";
+    static constexpr auto responseTimeout = std::chrono::microseconds(300000);
     std::unique_ptr<ModbusIntf> modbus;
 
     ModbusTest() : BaseTest(clientPathPrefix, serverPathPrefix, serviceName)
     {
-        modbus = std::make_unique<ModbusIntf>(
-            ctx, fdClient, 115200, 0, std::chrono::microseconds(300000));
+        modbus = std::make_unique<ModbusIntf>(ctx, fdClient, 115200, 0,
+                                              responseTimeout);
+    }
+
+    /** @brief Read a register the server answers with an exception response.
+     *  @param registerOffset - The register to read.
+     *  @param expectTimeout - Whether the response should be treated as
+     *         garbage and timed out, rather than recognized as an exception
+     *         response and failed promptly.
+     */
+    auto TestExceptionResponse(uint16_t registerOffset, bool expectTimeout)
+        -> sdbusplus::async::task<void>
+    {
+        std::cout << "TestExceptionResponse() start" << std::endl;
+
+        std::vector<uint16_t> registers(
+            TestIntf::testSuccessReadHoldingRegisterCount);
+
+        auto start = std::chrono::steady_clock::now();
+        auto ret = co_await modbus->readHoldingRegisters(
+            TestIntf::testDeviceAddress, registerOffset, registers, 0);
+        auto elapsed = std::chrono::steady_clock::now() - start;
+
+        EXPECT_FALSE(ret) << "Exception response read should fail";
+
+        if (expectTimeout)
+        {
+            EXPECT_GE(elapsed, responseTimeout)
+                << "Garbage response should wait out the timeout";
+        }
+        else
+        {
+            EXPECT_LT(elapsed, responseTimeout)
+                << "Exception response should fail without a timeout";
+        }
+
+        // The link should still be usable after the exception response.
+        co_await TestHoldingRegisters(
+            TestIntf::testSuccessReadHoldingRegisterOffset, true);
+
+        co_return;
     }
 
     auto TestHoldingRegisters(uint16_t registerOffset, bool res)
@@ -280,6 +321,65 @@ TEST_F(ModbusTest, TestWriteMultipleRegistersFlaky)
     // First attempt fails, retry succeeds
     ctx.spawn(TestWriteMultipleRegisters(
         TestIntf::testFlakyWriteMultipleRegistersOffset, true));
+
+    ctx.spawn(sdbusplus::async::sleep_for(ctx, 1s) |
+              sdbusplus::async::execution::then([&]() { ctx.request_stop(); }));
+
+    ctx.run();
+}
+
+TEST_F(ModbusTest, TestExceptionResponseSegmented)
+{
+    ctx.spawn(
+        TestExceptionResponse(TestIntf::testSegmentedExceptionRegister, false));
+
+    ctx.spawn(sdbusplus::async::sleep_for(ctx, 1s) |
+              sdbusplus::async::execution::then([&]() { ctx.request_stop(); }));
+
+    ctx.run();
+}
+
+TEST_F(ModbusTest, TestExceptionResponseTrailingBytes)
+{
+    ctx.spawn(TestExceptionResponse(
+        TestIntf::testTrailingBytesExceptionRegister, false));
+
+    ctx.spawn(sdbusplus::async::sleep_for(ctx, 1s) |
+              sdbusplus::async::execution::then([&]() { ctx.request_stop(); }));
+
+    ctx.run();
+}
+
+TEST_F(ModbusTest, TestExceptionResponseBadCRC)
+{
+    ctx.spawn(
+        TestExceptionResponse(TestIntf::testBadCRCExceptionRegister, false));
+
+    ctx.spawn(sdbusplus::async::sleep_for(ctx, 1s) |
+              sdbusplus::async::execution::then([&]() { ctx.request_stop(); }));
+
+    ctx.run();
+}
+
+TEST_F(ModbusTest, TestExceptionResponseTruncated)
+{
+    // Without its CRC the exception response is incomplete, so the read
+    // waits for the rest of it and times out.
+    ctx.spawn(
+        TestExceptionResponse(TestIntf::testTruncatedExceptionRegister, true));
+
+    ctx.spawn(sdbusplus::async::sleep_for(ctx, 1s) |
+              sdbusplus::async::execution::then([&]() { ctx.request_stop(); }));
+
+    ctx.run();
+}
+
+TEST_F(ModbusTest, TestExceptionResponseMismatchedFunctionCode)
+{
+    // An exception response for another function code is not an answer to
+    // this request, so the read waits for the expected response and times out.
+    ctx.spawn(
+        TestExceptionResponse(TestIntf::testMismatchedExceptionRegister, true));
 
     ctx.spawn(sdbusplus::async::sleep_for(ctx, 1s) |
               sdbusplus::async::execution::then([&]() { ctx.request_stop(); }));
