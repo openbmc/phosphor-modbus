@@ -2,9 +2,13 @@
 
 #include <nlohmann/json.hpp>
 
+#include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -156,6 +160,29 @@ static auto lookupEnum(const std::unordered_map<std::string, EnumType>& map,
         throw std::invalid_argument("Unknown " + fieldName + ": " + value);
     }
     return it->second;
+}
+
+static auto parseTimeout(const json& j) -> std::chrono::microseconds
+{
+    if (!j.contains("Timeout"))
+    {
+        return modbusRTUTimeout;
+    }
+
+    const auto seconds = j.at("Timeout").get<double>();
+    using Rep = std::chrono::microseconds::rep;
+    // Round to the nearest microsecond rather than truncating the binary
+    // representation of decimal seconds (for example, 0.3).
+    const auto micros = std::round(seconds * 1000000.0L);
+    // The exclusive power-of-two bound remains exact even when the
+    // floating-point type cannot represent Rep's maximum exactly.
+    if (!std::isfinite(seconds) || seconds < 0.000001 ||
+        micros >= std::ldexp(1.0L, std::numeric_limits<Rep>::digits))
+    {
+        throw std::invalid_argument(
+            "Invalid Timeout: " + std::to_string(seconds));
+    }
+    return std::chrono::microseconds(static_cast<Rep>(micros));
 }
 
 static void from_json(const json& j, InventoryRegister& r)
@@ -440,6 +467,7 @@ static auto parseProfileEntry(const std::filesystem::path& path)
     entry.profile.parity =
         lookupEnum(parityMap, j.at("Parity").get<std::string>(), "Parity");
     entry.profile.baudRate = j.at("BaudRate").get<uint32_t>();
+    entry.profile.timeout = parseTimeout(j);
 
     parseRegisterSections(entry.profile, j);
 

@@ -3,6 +3,7 @@
     "DeviceModel": "Danfoss003Z8540",
     "Parity": "None",
     "BaudRate": 19200,
+    "Timeout": 0.3,
     "ProbeRegister": {
         "Offset": "0x8160",
         "Size": 25,

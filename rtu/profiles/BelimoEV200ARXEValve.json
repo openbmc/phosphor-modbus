@@ -3,6 +3,7 @@
     "DeviceModel": "BelimoEV200ARXE",
     "Parity": "None",
     "BaudRate": 19200,
+    "Timeout": 0.3,
     "ProbeRegister": {
         "Offset": "0x3",
         "Size": 1,

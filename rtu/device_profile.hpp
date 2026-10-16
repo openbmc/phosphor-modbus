@@ -257,6 +257,8 @@ struct DeviceProfile
 {
     Parity parity;
     uint32_t baudRate;
+    // Response timeout for this device; the build default if unset.
+    std::chrono::microseconds timeout = modbusRTUTimeout;
     ProbeRegister probeRegister;
     std::vector<InventoryRegister> inventoryRegisters;
     std::vector<SensorRegister> sensorRegisters;

@@ -55,6 +55,7 @@
         "BaudRate": {
             "type": "integer"
         },
+        "Timeout": { "type": "number", "exclusiveMinimum": 0 },
         "ProbeRegister": {
             "type": "object",
             "required": ["Offset", "Size", "ExpectedValue"],

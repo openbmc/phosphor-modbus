@@ -1,13 +1,16 @@
 #include "device_profile.hpp"
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 using namespace phosphor::modbus::rtu;
 using namespace phosphor::modbus::rtu::profile;
+using namespace std::chrono_literals;
 
 static constexpr auto testProfileName = "TestProfile";
 static constexpr auto testProfileJson = R"({
@@ -163,6 +166,7 @@ TEST_F(DeviceProfileTest, ParsesAllRegisterTypes)
 
     EXPECT_EQ(profile.parity, Parity::even);
     EXPECT_EQ(profile.baudRate, 9600U);
+    EXPECT_EQ(profile.timeout, modbusRTUTimeout);
 
     // Inventory registers
     ASSERT_EQ(profile.inventoryRegisters.size(), 2U);
@@ -265,6 +269,67 @@ TEST_F(DeviceProfileTest, ParsesAllRegisterTypes)
     EXPECT_EQ(noDefaultInit.offset, 804U);
     EXPECT_EQ(noDefaultInit.size, 2U);
     EXPECT_TRUE(noDefaultInit.defaultValue.empty());
+}
+
+static auto timeoutProfileJson(const std::string& timeout) -> std::string
+{
+    return R"({
+        "DeviceType": "PowerSupplyUnit",
+        "DeviceModel": "Artesyn7000552480000",
+        "Parity": "Even",
+        "BaudRate": 9600,
+        "Timeout": )" +
+           timeout + R"(,
+        "ProbeRegister": { "Offset": "0x32", "Size": 2, "ExpectedValue": "X" }
+    })";
+}
+
+static auto loadTimeoutProfile(const std::string& name,
+                               const std::string& timeout)
+    -> std::chrono::microseconds
+{
+    auto path = std::filesystem::path(PROFILE_DIR) / (name + ".json");
+    std::ofstream(path) << timeoutProfileJson(timeout);
+    const auto value = getDeviceProfile(name).timeout;
+    std::filesystem::remove(path);
+    return value;
+}
+
+static auto expectInvalidTimeout(const std::string& name,
+                                 const std::string& timeout) -> void
+{
+    auto path = std::filesystem::path(PROFILE_DIR) / (name + ".json");
+    std::ofstream(path) << timeoutProfileJson(timeout);
+    EXPECT_THROW(getDeviceProfile(name), std::invalid_argument);
+    std::filesystem::remove(path);
+}
+
+TEST_F(DeviceProfileTest, ParsesFractionalTimeout)
+{
+    EXPECT_EQ(loadTimeoutProfile("TestFractionalTimeout", "0.3"), 300000us);
+}
+
+TEST_F(DeviceProfileTest, ParsesIntegerTimeout)
+{
+    EXPECT_EQ(loadTimeoutProfile("TestIntegerTimeout", "3"), 3s);
+}
+
+TEST_F(DeviceProfileTest, RejectsInvalidTimeouts)
+{
+    expectInvalidTimeout("TestZeroTimeout", "0");
+    expectInvalidTimeout("TestNegativeTimeout", "-0.3");
+    expectInvalidTimeout("TestSubMicrosecondTimeout", "0.0000009");
+    expectInvalidTimeout("TestHugeTimeout", "1e300");
+}
+
+TEST_F(DeviceProfileTest, RejectsStringTimeout)
+{
+    constexpr auto name = "TestStringTimeout";
+    auto path = std::filesystem::path(PROFILE_DIR) /
+                (std::string(name) + ".json");
+    std::ofstream(path) << timeoutProfileJson("\"0.3\"");
+    EXPECT_ANY_THROW(getDeviceProfile(name));
+    std::filesystem::remove(path);
 }
 
 TEST_F(DeviceProfileTest, ParsesStatusRegisters)
@@ -377,6 +442,7 @@ TEST_F(DeviceProfileTest, LoadsValveProfile)
 
     EXPECT_EQ(profile.parity, Parity::none);
     EXPECT_EQ(profile.baudRate, 19200U);
+    EXPECT_EQ(profile.timeout, 300000us);
     EXPECT_FALSE(profile.inventoryRegisters.empty());
     EXPECT_FALSE(profile.sensorRegisters.empty());
     EXPECT_FALSE(profile.statusRegisters.empty());
