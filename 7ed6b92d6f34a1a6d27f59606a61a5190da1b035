@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "41585af2_3cdaa67c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-03T18:06:53Z",
+      "side": 1,
+      "message": "In my experience the TCIOFLUSH tends to work on a different buffer, but I could be wrong. But, this change is still valid, since without this we never decode a exception response even if we do the correct thing of discarding garbage data.",
+      "parentUuid": "1b3599b0_45ef853d",
+      "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c8b13f73_f807b0ae",
