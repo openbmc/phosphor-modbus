@@ -53,6 +53,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "306cb12d_c8f75857",
+        "filename": "rtu/modbus/modbus.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 308,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-03T18:02:03Z",
+      "side": 1,
+      "message": "made the comment more descriptive.",
+      "parentUuid": "c79e3002_e04fc4e2",
+      "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "62d1b2c8_299a465e",
@@ -66,6 +84,24 @@
       "writtenOn": "2026-08-12T21:06:31Z",
       "side": 1,
       "message": "Lets define a constexpr for 5 depicting its meaning, probably minADUSize",
+      "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9fedb9c2_eb02f78d",
+        "filename": "rtu/modbus/modbus.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 312,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-03T18:02:03Z",
+      "side": 1,
+      "message": "done.",
+      "parentUuid": "62d1b2c8_299a465e",
       "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -118,6 +154,24 @@
       "writtenOn": "2026-08-12T21:06:31Z",
       "side": 1,
       "message": "lets do a explicit break after error print as it would be easy to read.",
+      "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "62213cf4_b30cea6a",
+        "filename": "rtu/modbus/modbus.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 319,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-03T18:02:03Z",
+      "side": 1,
+      "message": "done.",
+      "parentUuid": "a1ccaf30_bfd7c23d",
       "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
