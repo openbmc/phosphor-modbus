@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c79e3002_e04fc4e2",
+        "filename": "rtu/modbus/modbus.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 308,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-03T17:48:08Z",
+      "side": 1,
+      "message": "We are indeed aborting early, kinda. If we were expecting a response of N \u003e 5 but the server sent a exception response (len \u003d\u003d 5) then we should abort our recv loop.",
+      "parentUuid": "c8b13f73_f807b0ae",
+      "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "62d1b2c8_299a465e",
         "filename": "rtu/modbus/modbus.cpp",
         "patchSetId": 1
@@ -65,6 +83,24 @@
       "writtenOn": "2026-08-12T21:06:31Z",
       "side": 1,
       "message": "i dont think we need this extra message, lets append some received size info to message on line 320.",
+      "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49887e5e_775bb4a1",
+        "filename": "rtu/modbus/modbus.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 314,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-03T17:48:08Z",
+      "side": 1,
+      "message": "Why not? If the server sent an error response and we received more than 5 bytes, thats unusual. We need to know that it happened right and we discarded these bytes. It would help debugging a buggy server.",
+      "parentUuid": "548e38a2_8c80b74a",
       "revId": "7ed6b92d6f34a1a6d27f59606a61a5190da1b035",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
