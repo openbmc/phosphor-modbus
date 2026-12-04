@@ -16,6 +16,24 @@
       "message": "Can you please add a Tested section.",
       "revId": "5613c03b8d0cb0377ac70aea9f53b1792f6c485b",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90a3e512_1e662222",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1000212
+      },
+      "writtenOn": "2026-12-04T21:54:02Z",
+      "side": 1,
+      "message": "adding unit tests. thanks!",
+      "parentUuid": "63b633d8_a9a9a94b",
+      "revId": "5613c03b8d0cb0377ac70aea9f53b1792f6c485b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
