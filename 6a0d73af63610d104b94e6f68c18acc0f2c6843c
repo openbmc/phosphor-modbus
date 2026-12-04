@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce2fc83d_79eed395",
+        "filename": "rtu/modbus/modbus.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 402,
+      "author": {
+        "id": 1001758
+      },
+      "writtenOn": "2026-12-04T21:42:13Z",
+      "side": 0,
+      "message": "Shouldn\u0027t we still keep this safeguard for a faulty/bad device, i.e., device which doesn\u0027t send the exception code and whose responseCode is not as expected, otherwise this may loop forever?",
+      "revId": "6a0d73af63610d104b94e6f68c18acc0f2c6843c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
