@@ -28,6 +28,11 @@
             "Type": "SerialNumber",
             "Offset": "0x18",
             "Size": 16
+        },
+        {
+            "Type": "HardwareRevision",
+            "Offset": "0x2C",
+            "Size": 4
         }
     ],
     "FirmwareRegisters": [

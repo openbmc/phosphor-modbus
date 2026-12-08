@@ -82,7 +82,8 @@
                             "Model",
                             "PartNumber",
                             "SerialNumber",
-                            "SparePartNumber"
+                            "SparePartNumber",
+                            "HardwareRevision"
                         ]
                     },
                     "Offset": {

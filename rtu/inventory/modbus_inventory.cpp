@@ -12,29 +12,33 @@ namespace phosphor::modbus::rtu::inventory
 PHOSPHOR_LOG2_USING;
 namespace ProfileIntf = phosphor::modbus::rtu::profile;
 
-static auto fillAssetProperties(
-    InventoryServer::AssetIntf::properties_t& properties,
+static auto fillInventoryProperties(
+    InventoryServer::AssetIntf::properties_t& assetProps,
+    InventoryServer::RevisionIntf::properties_t& revisionProps,
     ProfileIntf::InventoryDataType type, std::string& value) -> void
 {
     switch (type)
     {
         case ProfileIntf::InventoryDataType::partNumber:
-            properties.part_number = value;
+            assetProps.part_number = value;
             break;
         case ProfileIntf::InventoryDataType::sparePartNumber:
-            properties.spare_part_number = value;
+            assetProps.spare_part_number = value;
             break;
         case ProfileIntf::InventoryDataType::serialNumber:
-            properties.serial_number = value;
+            assetProps.serial_number = value;
             break;
         case ProfileIntf::InventoryDataType::buildDate:
-            properties.build_date = value;
+            assetProps.build_date = value;
             break;
         case ProfileIntf::InventoryDataType::model:
-            properties.model = value;
+            assetProps.model = value;
             break;
         case ProfileIntf::InventoryDataType::manufacturer:
-            properties.manufacturer = value;
+            assetProps.manufacturer = value;
+            break;
+        case ProfileIntf::InventoryDataType::hardwareRevision:
+            revisionProps.version = value;
             break;
         case ProfileIntf::InventoryDataType::unknown:
             error("Unknown inventory data type");
@@ -217,6 +221,7 @@ auto Device::probeDevice() -> sdbusplus::async::task<void>
 auto Device::addInventoryServer() -> sdbusplus::async::task<void>
 {
     InventoryServer::AssetIntf::properties_t assetProps;
+    InventoryServer::RevisionIntf::properties_t revisionProps;
 
     for (const auto& span : registerSpans)
     {
@@ -248,7 +253,8 @@ auto Device::addInventoryServer() -> sdbusplus::async::task<void>
             auto regStart = reg.offset - span.startOffset;
             auto strValue = convertRegisterValue(
                 spanBuffer.subspan(regStart, reg.size), reg);
-            fillAssetProperties(assetProps, reg.type, strValue);
+            fillInventoryProperties(assetProps, revisionProps, reg.type,
+                                    strValue);
         }
     }
 
@@ -258,9 +264,9 @@ auto Device::addInventoryServer() -> sdbusplus::async::task<void>
     InventoryServer::AssocIntf::properties_t assocProps{
         {{"contained_by", "containing", config.parentInventoryPath}}};
 
-    inventoryServer =
-        std::make_unique<InventoryServer>(ctx, config.inventoryPath.str.c_str(),
-                                          chassisProps, assetProps, assocProps);
+    inventoryServer = std::make_unique<InventoryServer>(
+        ctx, config.inventoryPath.str.c_str(), chassisProps, assetProps,
+        revisionProps, assocProps);
 
     info("Added inventory object at {PATH}", "PATH", config.inventoryPath);
 }

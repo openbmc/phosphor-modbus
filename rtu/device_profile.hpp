@@ -26,6 +26,7 @@ enum class InventoryDataType
     partNumber,
     serialNumber,
     sparePartNumber,
+    hardwareRevision,
     unknown
 };
 
