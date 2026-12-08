@@ -30,6 +30,11 @@ static constexpr auto testProfileJson = R"({
             "Type": "SerialNumber",
             "Offset": "0xC8",
             "Size": 8
+        },
+        {
+            "Type": "HardwareRevision",
+            "Offset": "0x34",
+            "Size": 4
         }
     ],
     "SensorRegisters": [
@@ -165,7 +170,7 @@ TEST_F(DeviceProfileTest, ParsesAllRegisterTypes)
     EXPECT_EQ(profile.baudRate, 9600U);
 
     // Inventory registers
-    ASSERT_EQ(profile.inventoryRegisters.size(), 2U);
+    ASSERT_EQ(profile.inventoryRegisters.size(), 3U);
     EXPECT_EQ(profile.inventoryRegisters[0].type, InventoryDataType::model);
     EXPECT_EQ(profile.inventoryRegisters[0].offset, 100U);
     EXPECT_EQ(profile.inventoryRegisters[0].size, 4U);
@@ -173,6 +178,9 @@ TEST_F(DeviceProfileTest, ParsesAllRegisterTypes)
               InventoryDataType::serialNumber);
     EXPECT_EQ(profile.inventoryRegisters[1].offset, 200U);
     EXPECT_EQ(profile.inventoryRegisters[1].size, 8U);
+    EXPECT_EQ(profile.inventoryRegisters[2].type, InventoryDataType::hardwareRevision);
+    EXPECT_EQ(profile.inventoryRegisters[2].offset, 0x34U);
+    EXPECT_EQ(profile.inventoryRegisters[2].size, 4U);
 
     // Sensor registers — first has explicit optional fields, second uses
     // defaults
