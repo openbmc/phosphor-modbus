@@ -33,6 +33,11 @@
             "Type": "SerialNumber",
             "Offset": "0x40",
             "Size": 16
+        },
+        {
+            "Type": "HardwareVersion",
+            "Offset": "0x34",
+            "Size": 4
         }
     ],
     "FirmwareRegisters": [

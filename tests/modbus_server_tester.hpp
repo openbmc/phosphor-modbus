@@ -67,6 +67,12 @@ const std::vector<uint16_t> testReadHoldingRegisterModel = {
     0x5244, 0x4630, 0x3430, 0x4453, 0x5335, 0x3139, 0x0000, 0x3000};
 constexpr std::string testReadHoldingRegisterModelStr = "RDF040DSS519";
 
+constexpr uint16_t testReadHoldingRegisterHardwareVersionOffset = 0x0700;
+constexpr uint16_t testReadHoldingRegisterHardwareVersionCount = 2;
+const std::vector<uint16_t> testReadHoldingRegisterHardwareVersion = {
+    0x5056, 0x5431};
+constexpr auto testReadHoldingRegisterHardwareVersionStr = "PVT1";
+
 // Device Sensors Testing Constants
 constexpr uint16_t testReadHoldingRegisterTempCount = 0x1;
 constexpr uint16_t testReadHoldingRegisterTempUnsignedOffset = 0x0113;
@@ -167,6 +173,9 @@ static const std::map<uint16_t, std::tuple<uint16_t, std::vector<uint16_t>>>
           testSuccessReadHoldingRegisterResponse}},
         {testReadHoldingRegisterModelOffset,
          {testReadHoldingRegisterModelCount, testReadHoldingRegisterModel}},
+        {testReadHoldingRegisterHardwareVersionOffset,
+         {testReadHoldingRegisterHardwareVersionCount,
+          testReadHoldingRegisterHardwareVersion}},
         {testReadHoldingRegisterTempUnsignedOffset,
          {testReadHoldingRegisterTempCount,
           testReadHoldingRegisterTempUnsigned}},

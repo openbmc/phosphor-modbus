@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include <xyz/openbmc_project/Inventory/Decorator/Asset/client.hpp>
+#include <xyz/openbmc_project/Inventory/Decorator/Revision/client.hpp>
 #include <xyz/openbmc_project/Inventory/Item/Chassis/client.hpp>
 
 #include <filesystem>
@@ -19,6 +20,8 @@ using namespace std::literals;
 using namespace testing;
 using AssetClientIntf =
     sdbusplus::client::xyz::openbmc_project::inventory::decorator::Asset<>;
+using RevisionClientIntf =
+    sdbusplus::client::xyz::openbmc_project::inventory::decorator::Revision<>;
 using ChassisClientIntf =
     sdbusplus::client::xyz::openbmc_project::inventory::item::Chassis<>;
 
@@ -112,7 +115,10 @@ class InventoryTest : public BaseTest
              {.type = ProfileIntf::InventoryDataType::partNumber,
               .offset = TestIntf::testReadHoldingRegisterIntInventoryOffset,
               .size = TestIntf::testReadHoldingRegisterIntInventoryCount,
-              .format = ProfileIntf::InventoryFormat::integer}},
+              .format = ProfileIntf::InventoryFormat::integer},
+             {.type = ProfileIntf::InventoryDataType::hardwareVersion,
+              .offset = TestIntf::testReadHoldingRegisterHardwareVersionOffset,
+              .size = TestIntf::testReadHoldingRegisterHardwareVersionCount}},
         .sensorRegisters = {},
         .statusRegisters = {},
         .metricRegisters = {},
@@ -227,6 +233,13 @@ class InventoryTest : public BaseTest
         EXPECT_EQ(assetProps.part_number, "42")
             << "Integer format PartNumber mismatch";
         EXPECT_EQ(assetProps.serial_number, "") << "Serial number mismatch";
+
+        auto revision = co_await RevisionClientIntf(ctx)
+                            .service(serviceName)
+                            .path(objPath)
+                            .version();
+        EXPECT_EQ(revision,
+                  TestIntf::testReadHoldingRegisterHardwareVersionStr);
 
         // Read back Chassis properties from D-Bus
         auto chassisProps = co_await ChassisClientIntf(ctx)

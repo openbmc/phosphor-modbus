@@ -33,6 +33,11 @@
             "Type": "BuildDate",
             "Offset": "0x1B8",
             "Size": 8
+        },
+        {
+            "Type": "HardwareVersion",
+            "Offset": "0x1A4",
+            "Size": 4
         }
     ],
     "SensorRegisters": [

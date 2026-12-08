@@ -8,6 +8,7 @@
 #include <sdbusplus/async.hpp>
 #include <xyz/openbmc_project/Association/Definitions/aserver.hpp>
 #include <xyz/openbmc_project/Inventory/Decorator/Asset/aserver.hpp>
+#include <xyz/openbmc_project/Inventory/Decorator/Revision/aserver.hpp>
 #include <xyz/openbmc_project/Inventory/Item/Chassis/aserver.hpp>
 
 #include <chrono>
@@ -31,6 +32,8 @@ using InventoryServerType = sdbusplus::async::server_t<
     sdbusplus::aserver::xyz::openbmc_project::inventory::item::details::Chassis,
     sdbusplus::aserver::xyz::openbmc_project::inventory::decorator::details::
         Asset,
+    sdbusplus::aserver::xyz::openbmc_project::inventory::decorator::details::
+        Revision,
     sdbusplus::aserver::xyz::openbmc_project::association::details::
         Definitions>;
 
@@ -41,15 +44,18 @@ class InventoryServer : public InventoryServerType
         item::details::Chassis<InventoryServer, InventoryServerType>;
     using AssetIntf = sdbusplus::aserver::xyz::openbmc_project::inventory::
         decorator::details::Asset<InventoryServer, InventoryServerType>;
+    using VersionIntf = sdbusplus::aserver::xyz::openbmc_project::inventory::
+        decorator::details::Revision<InventoryServer, InventoryServerType>;
     using AssocIntf = sdbusplus::aserver::xyz::openbmc_project::association::
         details::Definitions<InventoryServer, InventoryServerType>;
 
     InventoryServer(sdbusplus::async::context& ctx, const char* path,
                     ChassisIntf::properties_t chassisProps,
                     AssetIntf::properties_t assetProps,
+                    VersionIntf::properties_t versionProps,
                     AssocIntf::properties_t assocProps) :
-        InventoryServerType(ctx, path, chassisProps, assetProps, assocProps,
-                            signal_action::emit_object_added)
+        InventoryServerType(ctx, path, chassisProps, assetProps, versionProps,
+                            assocProps, signal_action::emit_object_added)
     {}
 };
 

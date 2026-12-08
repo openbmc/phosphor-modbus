@@ -88,6 +88,8 @@ auto inventoryName(ProfileIntf::InventoryDataType type) -> std::string_view
             return "SerialNumber";
         case ProfileIntf::InventoryDataType::sparePartNumber:
             return "SparePartNumber";
+        case ProfileIntf::InventoryDataType::hardwareVersion:
+            return "HardwareVersion";
         case ProfileIntf::InventoryDataType::unknown:
             return "Unknown";
     }

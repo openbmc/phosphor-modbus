@@ -39,6 +39,7 @@ static const std::unordered_map<std::string, InventoryDataType>
         {"PartNumber", InventoryDataType::partNumber},
         {"SerialNumber", InventoryDataType::serialNumber},
         {"SparePartNumber", InventoryDataType::sparePartNumber},
+        {"HardwareVersion", InventoryDataType::hardwareVersion},
 };
 
 static const std::unordered_map<std::string, SensorType> sensorTypeMap = {
