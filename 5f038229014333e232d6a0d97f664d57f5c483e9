@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f18b458b_8c643d02",
+        "filename": "rtu/device_profile.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T02:35:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "873f059c_6e234f99",
+      "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "89996ea0_6372adc0",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-09T17:51:12Z",
       "side": 1,
       "message": "lets call this hardwareVersion as thats what exposed through redfish (as Version) and it goes in sync with DBus interface property name.",
+      "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbbf16a5_93b3ee47",
+        "filename": "rtu/device_profile.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T02:35:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "89996ea0_6372adc0",
       "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -52,6 +88,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "438f0a3e_c2bbeac6",
+        "filename": "rtu/inventory/modbus_inventory.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T02:35:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d555f146_b4d79843",
+      "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ff3cc59d_1a059122",
@@ -69,6 +123,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5bedf018_a3765c27",
+        "filename": "rtu/profiles/Artesyn7000552480000PowerSupplyUnit.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T02:35:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ff3cc59d_1a059122",
+      "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a0e522c1_e6fa2263",
@@ -82,6 +154,24 @@
       "writtenOn": "2026-12-09T17:51:12Z",
       "side": 1,
       "message": "Change to HardwareVersion",
+      "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c34fdc04_5ab98525",
+        "filename": "rtu/schemas/device_profile.json",
+        "patchSetId": 2
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1002520
+      },
+      "writtenOn": "2026-12-10T02:35:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a0e522c1_e6fa2263",
       "revId": "5f038229014333e232d6a0d97f664d57f5c483e9",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
